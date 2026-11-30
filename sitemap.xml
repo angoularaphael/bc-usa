@@ -138,4 +138,31 @@
     <priority>0.3</priority>
     <lastmod>2026-10-16</lastmod>
   </url>
+  <url>
+    <loc>https://clubmma.fr/partenaires/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <lastmod>2026-11-30</lastmod>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/affiche-merci-a-nos-partenaires.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/logo-karting-2-muret.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/logo-agest.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/logo-tutti-pizza.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/logo-isp-nettoyage.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/logo-hotel-lhotan.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://clubmma.fr/photo_partenaires/logo-o2.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
