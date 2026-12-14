@@ -1,0 +1,177 @@
+/* =====================================================================
+   NOËL — ÉTATS-UNIS (js/noel.js fait foi)
+
+   Le site parle avec la ligne « ★ ÉTATS-UNIS ★ » du mot-symbole, le
+   Barlow Condensed des titres, le script de « Center » et le bronze. À
+   Noël, le bronze passe à l'or (#f2b24a) et la ligne étoilée devient
+   « ★ Offres de Noël ★ », « Noël » écrit dans le script du logo. Un seul
+   rouge : le tampon qui compte les jours.
+   Après le 31/12 à 23 h 59, html[data-noel-fini] efface tout [data-noel-seul].
+   ===================================================================== */
+:root {
+    --bu-or: #f2b24a;
+    --bu-or-hi: #ffe0a3;
+    --bu-or-bas: #c98a2a;
+    --bu-rouge: #e8001c;
+}
+html[data-noel-fini] [data-noel-seul] { display: none !important; }
+
+.bu-script { font-family: var(--font-script); font-weight: 400; text-transform: none; letter-spacing: 0;
+    font-size: 1.85em; line-height: .6; color: var(--bu-or); vertical-align: -.18em; margin: 0 .08em; }
+.bu-tampon { display: inline-block; font: 700 .7rem/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase;
+    color: #fff; background: var(--bu-rouge); padding: .3rem .48rem .26rem; border-radius: 3px; transform: rotate(-3deg); white-space: nowrap; }
+.bu-prix { display: inline-flex; align-items: flex-start; gap: .04em; line-height: .85; }
+.bu-prix b { font-family: var(--font-display); font-weight: 800; font-size: 1em; letter-spacing: -.01em;
+    background: linear-gradient(175deg, var(--bu-or-hi), var(--bu-or) 55%, var(--bu-or-bas));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bu-prix i { font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: .45em; margin-top: .14em; color: var(--bu-or); }
+.bu-prix s { align-self: flex-end; margin: 0 0 .12em .4em; font: 600 max(.32em, .82rem)/1 var(--font-primary); color: var(--text-secondary); text-decoration-thickness: 1.5px; }
+
+/* le bouton du site (Barlow, capitales, 4 px), dans l'or du logo */
+.btn.bu-btn { background: linear-gradient(135deg, var(--bu-or-hi), var(--bu-or) 50%, var(--bu-or-bas)); color: #120c04;
+    border: 1px solid var(--bu-or); box-shadow: 0 8px 26px rgba(242, 178, 74, .22); }
+.btn.bu-btn:hover { filter: brightness(1.06); box-shadow: 0 10px 32px rgba(242, 178, 74, .32); }
+.btn.bu-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ============================ LA BANDE ============================
+   Une ligne en tête de page, dans le flux : elle défile avec la page et
+   la barre reprend le haut de l'écran (js/noel.js tient --bu-decal). */
+.bu-bande { position: relative; z-index: 1001; display: flex; align-items: center; min-height: 38px;
+    background: linear-gradient(90deg, #020610, #101c36 50%, #020610); color: #fff;
+    border-bottom: 1px solid rgba(242, 178, 74, .35); font: 500 .84rem/1.2 var(--font-primary); }
+.bu-bande__lien { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .55rem;
+    padding: .45rem .5rem .45rem 1rem; color: inherit; text-decoration: none; white-space: nowrap; overflow: hidden; }
+.bu-bande__lien b { color: var(--bu-or); font-weight: 700; }
+.bu-bande__lien s { color: var(--text-secondary); text-decoration-thickness: 1.5px; }
+.bu-bande__etoile { color: var(--bu-or); }
+.bu-bande__long, .bu-bande__court { overflow: hidden; text-overflow: ellipsis; }
+.bu-bande__court { display: none; }
+.bu-bande__lien:hover .bu-bande__long, .bu-bande__lien:hover .bu-bande__court { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242, 178, 74, .6); }
+.bu-bande__lien:focus-visible { outline: 2px solid var(--bu-or); outline-offset: -3px; }
+.bu-bande__x { flex: none; width: 44px; height: 38px; display: grid; place-items: center; background: none; border: 0;
+    color: rgba(255, 255, 255, .7); font-size: .85rem; cursor: pointer; }
+.bu-bande__x:hover { color: #fff; }
+.bu-bande__x:focus-visible { outline: 2px solid var(--bu-or); outline-offset: -4px; }
+html[data-noel-clos] .bu-bande { display: none; }
+html[data-noel]:not([data-noel-clos]) header { top: var(--bu-decal, 38px); }
+@media (max-width: 760px) {
+    .bu-bande { font-size: .8rem; }
+    .bu-bande__long { display: none; }
+    .bu-bande__court { display: inline; }
+    .bu-bande__lien { justify-content: flex-start; }
+}
+
+/* ============================ LA BARRE ============================ */
+.nav-item--noel .nav-link { color: var(--bu-or); display: inline-flex; align-items: center; gap: .35em; }
+.nav-item--noel .nav-link:hover { color: var(--bu-or-hi); }
+
+/* ===================== LE BLOC DE NOËL DU HÉROS ===================== */
+.bu-hero { margin: .2rem 0 1.15rem; display: grid; gap: .5rem; max-width: 34rem; }
+.bu-hero__k { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: .92rem; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--bu-or); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.bu-hero__offres { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin: 0; padding: 0; list-style: none; }
+.bu-hero__offre { display: flex; align-items: baseline; gap: .55rem; }
+.bu-hero__duree { font-family: var(--font-display); font-weight: 700; font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
+.bu-hero__offre .bu-prix { font-size: clamp(2.5rem, 4.4vw, 3.3rem); }
+.bu-hero__inclus { margin: 0; color: var(--text-secondary); font-size: .92rem; }
+.bu-hero .bu-btn { justify-self: start; margin-top: .25rem; }
+@media (max-width: 760px) {
+    .bu-hero { margin-bottom: .9rem; gap: .35rem; }
+    .bu-hero__k { font-size: .78rem; letter-spacing: .16em; }
+    .bu-hero__offre .bu-prix { font-size: 2.35rem; }
+    .bu-hero__offres { gap: .2rem 1.2rem; }
+    .bu-hero .bu-btn { width: 100%; font-size: 1rem; padding: .75rem 1rem; }
+}
+
+/* ===================== LES BANDES D'OFFRE ET LE GANT =====================
+   offers.js fait tourner les offres ; à Noël, les deux faces de Noël prennent l'or. */
+.offer-strip[data-offer^="noel"] .offer-strip-kicker { color: var(--bu-or); }
+.offer-strip[data-offer^="noel"] .offer-strip-title { font-size: 2.1rem; }
+/* la règle « .offer-strip-title span » (la période) ne doit pas toucher au prix */
+.offer-strip .offer-strip-title span.bu-prix { font-size: 1em; margin-left: 0; color: inherit; letter-spacing: 0; text-transform: none; font-weight: 800; }
+.offer-strip .offer-strip-title span.bu-prix s { font-size: .9rem; }
+.offer-strip[data-offer^="noel"] .offer-strip-cta { background: linear-gradient(135deg, var(--bu-or-hi), var(--bu-or) 50%, var(--bu-or-bas)); border-color: var(--bu-or); color: #120c04; }
+.offer-glove[data-offer^="noel"] .offer-glove-kicker { color: var(--bu-or); }
+.offer-glove[data-offer^="noel"] .offer-glove-cta { background: linear-gradient(135deg, var(--bu-or-hi), var(--bu-or) 50%, var(--bu-or-bas)); color: #120c04; }
+.offer-glove[data-offer^="noel"] .offer-glove-price .bu-prix { font-size: 2.4rem; }
+.offer-glove[data-offer^="noel"] .offer-glove-cta { font-size: .84rem; letter-spacing: .03em; }
+
+/* ===================== L'ENCART (disciplines) ===================== */
+.bu-encart { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); overflow: hidden; margin: 0 auto;
+    border: 1px solid rgba(242, 178, 74, .35); border-radius: var(--border-radius-lg); background: var(--bg-secondary); }
+.bu-encart__visuel { position: relative; min-height: 220px; }
+.bu-encart__visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.bu-encart__corps { padding: 1.6rem 1.7rem; display: grid; gap: .6rem; align-content: center; }
+.bu-encart__t { margin: 0; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.05; }
+.bu-encart__p { margin: 0; color: var(--text-secondary); }
+.bu-encart .bu-hero__offres .bu-prix { font-size: 2.6rem; }
+.bu-encart .bu-btn { justify-self: start; }
+@media (max-width: 760px) {
+    .bu-encart { grid-template-columns: 1fr; }
+    .bu-encart__visuel { min-height: 0; aspect-ratio: 16 / 8; }
+    .bu-encart__corps { padding: 1.2rem 1.1rem; }
+    .bu-encart .bu-btn { width: 100%; }
+}
+
+/* ===================== /abonnements/ : les deux cartes de Noël ===================== */
+.plan-card.plan-card--noel { border-color: rgba(242, 178, 74, .45);
+    background: radial-gradient(120% 80% at 100% 0%, rgba(242, 178, 74, .12), transparent 60%), var(--bg-secondary); }
+.plan-card--noel .plan-badge { background: var(--bu-or); color: #120c04; }
+.plan-card--noel .plan-price .bu-prix { font-size: 1em; }
+.plan-card--noel .plan-note { color: var(--bu-or-hi); }
+.plan-card--noel .btn { margin-top: auto; }
+.plan-jump a.bu-jump { color: var(--bu-or); }
+
+/* ======================== LE BILLET QUE LANCE LE GANT ======================== */
+dialog.bu-pop { padding: 0; border: 0; background: transparent; color: #fff; overflow: visible;
+    width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); margin: auto; }
+dialog.bu-pop::backdrop { background: rgba(2, 6, 16, .66); backdrop-filter: blur(3px); }
+.bu-pop__carte { position: relative; display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); overflow: hidden;
+    border-radius: var(--border-radius-lg); border: 1px solid rgba(242, 178, 74, .45);
+    background: radial-gradient(90% 70% at 100% 0%, rgba(242, 178, 74, .12), transparent 60%), linear-gradient(160deg, #101c36, #030814);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55); transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .3s; }
+.bu-pop__visuel { position: relative; }
+.bu-pop__visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.bu-pop__corps { padding: 1.5rem 1.6rem 1.3rem; display: grid; gap: .55rem; align-content: start; }
+.bu-pop__k { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: .86rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--bu-or); display: flex; align-items: center; gap: .45rem; padding-right: 2.6rem; }
+.bu-pop__k .bu-tampon { margin-left: .3rem; letter-spacing: .08em; }
+.bu-pop__titre { margin: .1rem 0 0; font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.02; padding-right: 2.4rem; }
+.bu-pop__pour { display: inline-flex; justify-self: start; padding: 3px; gap: 3px; border-radius: 6px; border: 1px solid rgba(242, 178, 74, .4); }
+.bu-pop__pour button { min-height: 44px; padding: 0 1rem; border: 0; border-radius: 4px; background: none; cursor: pointer;
+    font: 700 .95rem/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+.bu-pop__pour button[aria-checked="true"] { background: var(--bu-or); color: #120c04; }
+.bu-pop__pour button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bu-pop__offres { display: flex; gap: .3rem 1.8rem; margin: .15rem 0 0; padding: 0; list-style: none; }
+.bu-pop__offre { display: grid; gap: .15rem; }
+.bu-pop__duree { font-family: var(--font-display); font-weight: 700; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.bu-pop__offre .bu-prix { font-size: clamp(2.6rem, 5vw, 3.4rem); }
+.bu-pop__eco { font-size: .78rem; color: var(--text-secondary); max-width: 19ch; line-height: 1.35; }
+.bu-pop__inclus { margin: 0; font-weight: 600; font-size: .9rem; }
+.bu-pop__go { justify-self: start; }
+.bu-pop__pied { margin: 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); }
+.bu-pop__pied a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.bu-pop__x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: rgba(3, 8, 20, .6); color: #fff; font-size: 1rem; cursor: pointer; }
+.bu-pop__x:hover { background: rgba(3, 8, 20, .9); }
+.bu-pop__x:focus-visible { outline: 2px solid var(--bu-or); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .bu-pop__carte { transition: opacity .2s; } }
+@media (max-width: 760px) {
+    dialog.bu-pop { width: 100vw; max-height: 40vh; margin: auto 0 0; }
+    .bu-pop__carte { grid-template-columns: 1fr; max-height: 40vh; overflow-y: auto; border-radius: 14px 14px 0 0; border-bottom: 0; }
+    .bu-pop__visuel { display: none; }
+    .bu-pop__corps { padding: .75rem 1rem .85rem; gap: .32rem; }
+    .bu-pop__k { font-size: .74rem; letter-spacing: .14em; }
+    .bu-pop__titre { font-size: 1.2rem; }
+    .bu-pop__pour button { min-height: 38px; font-size: .82rem; padding: 0 .8rem; }
+    .bu-pop__offre .bu-prix { font-size: 2.2rem; }
+    .bu-pop__eco { display: none; }
+    .bu-pop__inclus { font-size: .78rem; }
+    .bu-pop__go { width: 100%; font-size: .95rem; padding: .65rem 1rem; }
+    .bu-pop__pied { font-size: .68rem; line-height: 1.35; }
+}
+/* sur téléphone, le bouton de Noël tient sur une ligne */
+@media (max-width: 760px) {
+    .btn.bu-btn { font-size: 1rem; padding-inline: 1rem; letter-spacing: .03em; }
+}

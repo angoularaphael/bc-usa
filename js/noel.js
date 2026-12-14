@@ -1,0 +1,237 @@
+/* =====================================================================
+   NOËL — ÉTATS-UNIS · une seule source (14 décembre 2026)
+
+   Les Offres de Noël 2026 du réseau, jusqu'au 31/12 à 23 h 59 (heure de
+   Paris). Faits relus sur la boutique (/offre-noel et /api/products) le
+   14/12 : noel-6-mois 149 € (le comptant 6 mois est à 250 €), noel-3-mois
+   99 € (le comptant 3 mois est à 150 €), badge et frais d'inscription
+   compris, aucun prélèvement ensuite ; carte en une fois ou en 3x sans
+   frais, PayPal en une fois ou en 3x si le compte est éligible.
+
+   UNE constante décide de tout : NOEL_FIN, ICI. Le script de tête de
+   chaque page (data-noel avant la première peinture) en porte la valeur ;
+   _noel-2026/_outils/noel_usa.py la pose dans les pages et vérifie qu'elle
+   ne diverge pas. Après l'heure : html[data-noel-fini] efface tout
+   [data-noel-seul], offers.js retire les deux offres de sa rotation, le
+   gant ne s'ouvre plus en billet.
+
+   À Noël, le gant flottant (offers.js) est le pop-up : une fois par 24 h,
+   quand le visiteur a lu (45 % de la page, ou 12 s) ou s'apprête à partir
+   (souris vers les onglets, sur ordinateur), il lance l'offre de Noël —
+   le panneau part du gant. Jamais au premier affichage, jamais sur
+   contact, planning, horaires, partenaires ni mentions légales.
+   ===================================================================== */
+(function () {
+    var NOEL_FIN = '2026-12-31T23:59:59+01:00';
+    var FIN = Date.parse(NOEL_FIN);
+    var actif = function (t) { return (t || Date.now()) < FIN; };
+    var BOUTON = 'JE PROFITE DES OFFRES DE NOËL';
+    var INCLUS = 'Badge et frais d’inscription inclus';
+    var PAGE = 'https://boutique.boxingcenter.fr/offre-noel';
+
+    function lien(support, contenu) {
+        var q = 'utm_source=clubmma.fr&utm_medium=' + support + '&utm_campaign=noel-2026';
+        return PAGE + '?' + q + (contenu ? '&utm_content=' + contenu : '');
+    }
+
+    /* Les deux formules, dans l'ordre imposé : six mois, puis trois. */
+    var OFFRES = [
+        { cle: 'noel-6', duree: '6 mois', prix: 149, barre: 250, eco: '101 € de moins que le comptant, moins de 25 € par mois' },
+        { cle: 'noel-3', duree: '3 mois', prix: 99, barre: 150, eco: '51 € de moins que le comptant' }
+    ];
+
+    /* « 149 € au lieu de 250 € », vu et entendu */
+    function prix(o) {
+        return '<span class="visually-hidden">' + o.prix + ' euros au lieu de ' + o.barre + ' euros</span>' +
+            '<span class="bu-prix" aria-hidden="true"><b>' + o.prix + '</b><i>€</i><s>' + o.barre + ' €</s></span>';
+    }
+
+    /* Le compte des jours, au calendrier de Paris */
+    function jours() {
+        var p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('/');
+        var n = Math.round((Date.UTC(2026, 11, 31) - Date.UTC(+p[2], +p[1] - 1, +p[0])) / 864e5);
+        return n <= 0 ? 'dernier jour' : 'J-' + n;
+    }
+
+    /* Pour la rotation d'offers.js : les deux offres de Noël, au format du site */
+    function offresRotation() {
+        if (!actif()) return [];
+        return OFFRES.map(function (o) {
+            return {
+                id: o.cle,
+                noel: o,
+                exact: o.prix + ' €',
+                kicker: '★ Noël · ' + o.duree + ' · jusqu’au 31/12',
+                title: 'Noël',
+                period: o.duree + ', réglés une fois',
+                hook: INCLUS + '. Rien n’est prélevé ensuite.',
+                cta: BOUTON,
+                label: BOUTON + ' : ' + o.duree + ' à ' + o.prix + ' € au lieu de ' + o.barre + ' €, badge et frais d’inscription inclus',
+                url: lien('piege', o.cle)
+            };
+        });
+    }
+
+    window.BCNoel = { NOEL_FIN: NOEL_FIN, actif: actif, BOUTON: BOUTON, INCLUS: INCLUS, lien: lien, OFFRES: OFFRES, prix: prix, jours: jours, offresRotation: offresRotation };
+
+    /* AVANT LA PREMIÈRE PEINTURE (ce fichier est lu dans la tête de chaque
+       page) : data-noel tant que l'offre court, la bande refermée depuis
+       moins de 24 h, data-noel-fini ensuite. */
+    var html = document.documentElement;
+    if (!actif()) {
+        html.removeAttribute('data-noel');
+        html.setAttribute('data-noel-fini', '');
+        return;
+    }
+    html.setAttribute('data-noel', '');
+    try {
+        var clos = +localStorage.getItem('bcu-noel-bandeau');
+        if (clos && Date.now() - clos < 864e5) html.setAttribute('data-noel-clos', '');
+    } catch (e) { /* rien */ }
+    document.addEventListener('click', function (e) {
+        if (!(e.target.closest && e.target.closest('.bu-bande__x'))) return;
+        html.setAttribute('data-noel-clos', '');
+        try { localStorage.setItem('bcu-noel-bandeau', String(Date.now())); } catch (er) { /* rien */ }
+    });
+
+    /* ---------- la bande défile avec la page ; la barre reprend le haut ---------- */
+    function caleBarre() {
+        var bande = document.querySelector('.bu-bande');
+        var h = bande && document.documentElement.hasAttribute('data-noel') && !document.documentElement.hasAttribute('data-noel-clos') ? bande.offsetHeight : 0;
+        document.documentElement.style.setProperty('--bu-decal', Math.max(0, h - (window.scrollY || 0)) + 'px');
+    }
+    window.addEventListener('scroll', caleBarre, { passive: true });
+    window.addEventListener('resize', caleBarre);
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.bu-bande__x')) window.setTimeout(caleBarre, 0);
+    });
+
+    /* ---------- le billet que lance le gant ---------- */
+    var CLE = 'bcu-noel-gant';
+    var CALMES = ['contact', 'planning', 'horaires', 'partenaires', 'mentions-legales'];
+    function page() {
+        var parts = location.pathname.replace(/\/index\.html$/, '/').split('/').filter(Boolean);
+        return parts.length ? parts[parts.length - 1] : 'index';
+    }
+    function dejaVu() {
+        try { return Date.now() - Number(localStorage.getItem(CLE) || 0) < 864e5; } catch (e) { return true; }
+    }
+    function marquer() { try { localStorage.setItem(CLE, String(Date.now())); } catch (e) { /* rien */ } }
+
+    function ouvrir() {
+        if (document.querySelector('dialog.bu-pop')) return;
+        var racine = location.pathname.split('/').filter(Boolean).length > 0 && page() !== 'index' ? '../' : '';
+        var offres = OFFRES.map(function (o) {
+            return '<li class="bu-pop__offre"><span class="bu-pop__duree">' + o.duree + '</span>' + prix(o) + '<span class="bu-pop__eco">' + o.eco + '</span></li>';
+        }).join('');
+        var d = document.createElement('dialog');
+        d.className = 'bu-pop';
+        d.setAttribute('aria-labelledby', 'bu-pop-titre');
+        d.setAttribute('aria-modal', 'true');
+        d.innerHTML =
+            '<div class="bu-pop__carte">' +
+            '<button type="button" class="bu-pop__x" data-fermer aria-label="Fermer les offres de Noël"><span aria-hidden="true">✕</span></button>' +
+            '<div class="bu-pop__visuel"><img src="' + racine + 'photo_salle/noel/ring-sapin-640.webp" srcset="' + racine + 'photo_salle/noel/ring-sapin-640.webp 640w, ' + racine + 'photo_salle/noel/ring-sapin-1200.webp 1200w" sizes="300px" width="640" height="332" alt="" decoding="async"></div>' +
+            '<div class="bu-pop__corps">' +
+            '<p class="bu-pop__k"><span aria-hidden="true">★</span> Offres de Noël <span aria-hidden="true">★</span> <span class="bu-tampon">' + jours() + '</span></p>' +
+            '<h2 class="bu-pop__titre" id="bu-pop-titre" data-moi="1 200 m² de combat, six mois, un seul paiement." data-cadeau="Offre-lui 1 200 m² de combat pour six mois.">1 200 m² de combat, six mois, un seul paiement.</h2>' +
+            '<div class="bu-pop__pour" role="radiogroup" aria-label="Pour qui ?">' +
+            '<button type="button" role="radio" aria-checked="true" data-pour="pour-moi">Pour moi</button>' +
+            '<button type="button" role="radio" aria-checked="false" data-pour="cadeau" tabindex="-1">Pour offrir</button>' +
+            '</div>' +
+            '<ul class="bu-pop__offres">' + offres + '</ul>' +
+            '<p class="bu-pop__inclus">' + INCLUS + ' · <span data-moi="aucun prélèvement ensuite." data-cadeau="inscription à son nom, badge à retirer au 388 avenue des États-Unis.">aucun prélèvement ensuite.</span></p>' +
+            '<a class="btn bu-btn bu-pop__go" href="' + lien('popup', 'pour-moi') + '" target="_blank" rel="noopener">' + BOUTON + '</a>' +
+            '<p class="bu-pop__pied">Carte bancaire en une fois ou en 3x sans frais, PayPal en une fois ou en 3x si ton compte est éligible. Toute l’année, sans engagement : <a href="' + racine + 'abonnements/#sans-engagement">36,99 € étudiant, 44,99 € adulte</a>.</p>' +
+            '</div></div>';
+        document.body.appendChild(d);
+        var carte = d.querySelector('.bu-pop__carte');
+        var go = d.querySelector('.bu-pop__go');
+
+        function choisir(pour) {
+            [].forEach.call(d.querySelectorAll('[data-pour]'), function (b) {
+                var oui = b.getAttribute('data-pour') === pour;
+                b.setAttribute('aria-checked', String(oui));
+                b.tabIndex = oui ? 0 : -1;
+            });
+            [].forEach.call(d.querySelectorAll('[data-cadeau]'), function (el) {
+                el.textContent = el.getAttribute(pour === 'cadeau' ? 'data-cadeau' : 'data-moi');
+            });
+            go.href = lien('popup', pour);
+        }
+        [].forEach.call(d.querySelectorAll('[data-pour]'), function (b) {
+            b.addEventListener('click', function () { choisir(b.getAttribute('data-pour')); });
+        });
+        d.querySelector('.bu-pop__pour').addEventListener('keydown', function (e) {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+            var autre = d.querySelector('[data-pour][aria-checked="false"]');
+            choisir(autre.getAttribute('data-pour')); autre.focus(); e.preventDefault();
+        });
+        function fermer() { if (d.open) d.close(); }
+        d.querySelector('[data-fermer]').addEventListener('click', fermer);
+        d.addEventListener('click', function (e) { if (e.target === d) fermer(); });
+        d.addEventListener('close', function () { window.setTimeout(function () { d.remove(); }, 300); });
+
+        marquer();
+        d.showModal();
+        var moi = d.querySelector('[data-pour="pour-moi"]');
+        if (moi) moi.focus();
+
+        /* le panneau part du gant : même endroit, puis sa place */
+        var gant = document.querySelector('.offer-glove.is-visible .offer-glove-hand');
+        if (gant && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var r0 = gant.getBoundingClientRect();
+            var r1 = carte.getBoundingClientRect();
+            carte.style.transformOrigin = '0 0';
+            carte.style.transition = 'none';
+            carte.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px) scale(' + (r0.width / r1.width) + ',' + (r0.height / r1.height) + ')';
+            carte.style.opacity = '.3';
+            void carte.offsetWidth;
+            carte.style.transition = '';
+            carte.style.transform = '';
+            carte.style.opacity = '';
+        }
+    }
+
+    function armer() {
+        if (CALMES.indexOf(page()) !== -1 || document.querySelector('main form') || dejaVu() || typeof HTMLDialogElement !== 'function') return;
+        var fait = false, minuterie = 0;
+        function occupe() {
+            return document.body.classList.contains('menu-open') || document.querySelector('.nav-menu.active, dialog[open]') ||
+                (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+        }
+        function declencher() {
+            if (fait || !actif() || occupe()) return;
+            fait = true;
+            window.clearTimeout(minuterie);
+            window.removeEventListener('scroll', auDefilement);
+            ouvrir();
+        }
+        function auDefilement() {
+            var h = document.documentElement.scrollHeight - window.innerHeight;
+            if (h > 0 && window.scrollY / h >= 0.45) declencher();
+        }
+        minuterie = window.setTimeout(declencher, 12000);
+        window.addEventListener('scroll', auDefilement, { passive: true });
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) declencher(); });
+        }
+    }
+
+    function demarrer() {
+        [].forEach.call(document.querySelectorAll('[data-noel-j]'), function (el) { el.textContent = jours(); });
+        caleBarre();
+        armer();
+        /* minuit le 31 : la page ouverte s'éteint */
+        var reste = FIN - Date.now();
+        if (reste < 2147483647) window.setTimeout(function () {
+            document.documentElement.removeAttribute('data-noel');
+            document.documentElement.setAttribute('data-noel-fini', '');
+            var d = document.querySelector('dialog.bu-pop');
+            if (d) d.remove();
+            caleBarre();
+        }, reste + 1000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+    else demarrer();
+})();

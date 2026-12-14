@@ -1,0 +1,24 @@
+{
+  "redirects": [
+    {
+      "source": "/offre-noel",
+      "destination": "https://boutique.boxingcenter.fr/offre-noel?utm_source=clubmma.fr&utm_medium=redirect&utm_campaign=noel-2026",
+      "statusCode": 302
+    },
+    {
+      "source": "/offre-noel/",
+      "destination": "https://boutique.boxingcenter.fr/offre-noel?utm_source=clubmma.fr&utm_medium=redirect&utm_campaign=noel-2026",
+      "statusCode": 302
+    },
+    {
+      "source": "/noel",
+      "destination": "https://boutique.boxingcenter.fr/offre-noel?utm_source=clubmma.fr&utm_medium=redirect&utm_campaign=noel-2026",
+      "statusCode": 302
+    },
+    {
+      "source": "/noel/",
+      "destination": "https://boutique.boxingcenter.fr/offre-noel?utm_source=clubmma.fr&utm_medium=redirect&utm_campaign=noel-2026",
+      "statusCode": 302
+    }
+  ]
+}
