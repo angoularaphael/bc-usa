@@ -81,6 +81,19 @@
     window.NOEL_SAISON = {
         fin: NOEL_FIN,
         matiere: 'paillettes',
+        zone: '.hero',
+        eclat: 30,
+        objet: function () {
+            var h = document.querySelector('.hero');
+            if (!h || h.querySelector('.bu-astuce')) return;
+            var a = document.createElement('p');
+            a.className = 'noel-astuce bu-astuce';
+            a.setAttribute('aria-hidden', 'true');
+            a.setAttribute('data-noel-seul', '');
+            a.textContent = matchMedia('(pointer: coarse)').matches ? '★ Touche le ring : une gerbe d’or' : '★ Clique sur le ring : une gerbe d’or';
+            h.appendChild(a);
+        },
+        premierGeste: function () { var a = document.querySelector('.bu-astuce'); if (a) a.classList.add('is-vu'); },
         couleurs: ['#f2b24a', '#ffe0a3', '#c98a2a', '#fff3d1'],
         opacite: 0.85,
         z: 999,
