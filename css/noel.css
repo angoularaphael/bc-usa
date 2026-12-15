@@ -228,3 +228,30 @@ html:not([data-noel]) .bu-chrono { display: none; }
   background: linear-gradient(135deg, var(--bu-or-hi), var(--bu-or) 55%, var(--bu-or-bas)); padding: .55rem .9rem; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 /* téléphone et tablette : l'astuce devient la plaque au milieu de l'enseigne à ampoules, sous la barre */
 @media (max-width: 992px) { .bu-astuce { right: auto; left: 50%; bottom: auto; top: 70px; transform: translateX(-50%); padding: .3rem .6rem; font-size: .56rem; letter-spacing: .16em; white-space: nowrap; z-index: 6; } .bu-astuce.is-vu { transform: translate(-50%, -6px); } }
+
+/* =====================================================================
+   SAISON SEULE (retour d'Eddy, 15/12) — la vitrine de l'accueil ne montre
+   que Noël ; l'étudiant et l'adulte reviennent à minuit le 31.
+   ===================================================================== */
+html[data-noel] .home-plans > .plan-card:not(.plan-card--noel) { display: none !important; }
+.bu-eco { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .55rem; margin: .4rem 0 .2rem; }
+.bu-eco b { font: 800 1.05rem/1 var(--font-display); letter-spacing: .04em; color: #fff; background: #e8001c; padding: .34rem .6rem .28rem; border-radius: 3px;
+    transform: rotate(-3deg); box-shadow: 0 6px 16px rgba(232,0,28,.4); }
+.bu-eco i { font-style: italic; font-weight: 500; font-size: .88rem; color: var(--bu-or-hi); }
+/* la carte de Noël : chapiteau de nuit, liseré d'or, prix en or énormes */
+.plan-card.plan-card--noel { background: radial-gradient(120% 90% at 100% 0%, rgba(232,0,28,.28), transparent 55%), linear-gradient(160deg, #1b1407, #0c0a06 70%);
+    border: 1px solid rgba(242,178,74,.65); color: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,224,163,.12) inset; }
+.plan-card--noel .plan-badge { background: #e8001c; color: #fff; }
+.plan-card--noel h3 { color: var(--bu-or-hi); }
+.plan-card--noel .plan-period, .plan-card--noel li { color: rgba(255,255,255,.82); }
+.plan-card--noel .plan-price { font-size: clamp(3.4rem, 5vw, 4.6rem); line-height: 1; margin: .3rem 0 0; }
+.bu-pop .bu-eco b { font-size: 1.25rem; }
+@media (max-width: 760px) {
+    .bu-eco i { display: none; }
+    .bu-eco b { font-size: .88rem; }
+    .plan-card--noel .plan-price { font-size: 3rem; }
+}
+.bu-hero__offre .bu-eco { width: 100%; margin-top: .25rem; }
+html[data-noel-fini] .bu-eco { display: none; }
+/* le prix barré et la durée ne se cassent jamais en deux (« 250 / € », « 6 / MOIS ») */
+.bu-prix s, .bu-hero__offre .bu-prix, .bu-hero__duree, .bu-hero__offre > span:first-child { white-space: nowrap; }

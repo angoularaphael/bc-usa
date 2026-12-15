@@ -29,8 +29,10 @@
         }
     ];
     const OFFERS = (window.BCNoel ? window.BCNoel.offresRotation() : []).concat(SANS_ENGAGEMENT);
-    /* une offre de Noël ne tourne plus après minuit le 31 */
-    const valable = (offer) => !offer.noel || (window.BCNoel && window.BCNoel.actif());
+    /* Noël seul (Eddy, 15/12) : pendant Noël, la rotation ne montre que les offres de Noël ;
+       à minuit le 31, elles s'arrêtent et l'étudiant et l'adulte reviennent */
+    const noelEnCours = () => !!(window.BCNoel && window.BCNoel.actif());
+    const valable = (offer) => offer.noel ? noelEnCours() : !noelEnCours();
 
     /* Le prix se lit 36 et 44 : l'entier en grand, « €99 » en exposant.
        Le lecteur d'écran entend le montant exact. */

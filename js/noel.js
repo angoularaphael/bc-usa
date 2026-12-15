@@ -36,9 +36,14 @@
 
     /* Les deux formules, dans l'ordre imposé : six mois, puis trois. */
     var OFFRES = [
-        { cle: 'noel-6', duree: '6 mois', prix: 149, barre: 250, eco: '101 € de moins que le comptant, moins de 25 € par mois' },
-        { cle: 'noel-3', duree: '3 mois', prix: 99, barre: 150, eco: '51 € de moins que le comptant' }
+        { cle: 'noel-6', duree: '6 mois', prix: 149, barre: 250, eco: '101 € de moins que le comptant, moins de 25 € par mois', mois: 'moins de 25 € par mois' },
+        { cle: 'noel-3', duree: '3 mois', prix: 99, barre: 150, eco: '51 € de moins que le comptant', mois: '33 € par mois' }
     ];
+
+    /* L'économie qui saute aux yeux (Eddy, 15/12) : tampon rouge, équivalent mensuel en italique */
+    function eco(o) {
+        return '<span class="bu-eco" aria-hidden="true"><b>−' + (o.barre - o.prix) + ' €</b><i>' + o.mois + '</i></span>';
+    }
 
     /* « 149 € au lieu de 250 € », vu et entendu */
     function prix(o) {
@@ -159,7 +164,7 @@
         if (document.querySelector('dialog.bu-pop')) return;
         var racine = location.pathname.split('/').filter(Boolean).length > 0 && page() !== 'index' ? '../' : '';
         var offres = OFFRES.map(function (o) {
-            return '<li class="bu-pop__offre"><span class="bu-pop__duree">' + o.duree + '</span>' + prix(o) + '<span class="bu-pop__eco">' + o.eco + '</span></li>';
+            return '<li class="bu-pop__offre"><span class="bu-pop__duree">' + o.duree + '</span>' + prix(o) + eco(o) + '<span class="bu-pop__eco" hidden>' + o.eco + '</span></li>';
         }).join('');
         var d = document.createElement('dialog');
         d.className = 'bu-pop';
@@ -256,8 +261,40 @@
         }
     }
 
+    /* Noël seul (Eddy, 15/12) : sur l'accueil, les cartes étudiant et adulte s'effacent (CSS, sous data-noel)
+       et deux cartes de Noël prennent la place ; à minuit le 31, elles disparaissent et les autres reviennent. */
+    function vitrine() {
+        var g = document.querySelector('.home-plans');
+        if (!g || g.querySelector('.plan-card--noel')) return;
+        var tete = g.parentNode.querySelector('.section-head');
+        if (tete) {
+            var k = tete.querySelector('.type-kicker'), h = tete.querySelector('h2');
+            if (k) { k.setAttribute('data-hors-noel', k.textContent); k.textContent = 'Offres de Noël'; }
+            if (h) { h.setAttribute('data-hors-noel', h.innerHTML); h.innerHTML = 'Noël <span>sur le ring</span>'; }
+            var p = h && h.nextElementSibling && h.nextElementSibling.tagName === 'P' ? h.nextElementSibling : null;
+            if (p) { p.setAttribute('data-hors-noel', p.innerHTML); p.textContent = 'Six ou trois mois de cours à volonté dans les cinq salles, le badge et l’inscription compris, réglés une seule fois : rien n’est prélevé ensuite. Jusqu’au 31 décembre, 23 h 59.'; }
+        }
+        g.insertAdjacentHTML('afterbegin', OFFRES.map(function (o, i) {
+            return '<article class="plan-card plan-card--noel' + (i === 0 ? ' plan-card--featured' : '') + '">' +
+                '<span class="plan-badge">★ Noël · jusqu’au 31/12</span><h3>' + o.duree + '</h3>' +
+                '<p class="plan-period">Réglés une fois · rien de prélevé ensuite</p>' +
+                '<p class="plan-price">' + prix(o) + '</p>' + eco(o) +
+                '<ul><li>' + INCLUS + '</li><li>Cours illimités dans les 5 salles, dont la cage de l’avenue des États-Unis</li><li>À offrir : le badge attend à l’accueil, à son nom</li></ul>' +
+                '<a href="' + lien('encart', 'vitrine-' + o.cle) + '" class="btn btn-primary">' + BOUTON + '</a></article>';
+        }).join(''));
+    }
+
+    /* l'encart du héros porte aussi le tampon d'économie sous chaque prix */
+    function tamponsHeros() {
+        [].forEach.call(document.querySelectorAll('.bu-hero__offre'), function (li, i) {
+            if (OFFRES[i] && !li.querySelector('.bu-eco')) li.insertAdjacentHTML('beforeend', eco(OFFRES[i]));
+        });
+    }
+
     function demarrer() {
         [].forEach.call(document.querySelectorAll('[data-noel-j]'), function (el) { el.textContent = jours(); });
+        vitrine();
+        tamponsHeros();
         caleBarre();
         armer();
         /* minuit le 31 : la page ouverte s'éteint */
@@ -265,6 +302,8 @@
         if (reste < 2147483647) window.setTimeout(function () {
             document.documentElement.removeAttribute('data-noel');
             document.documentElement.setAttribute('data-noel-fini', '');
+            [].forEach.call(document.querySelectorAll('.plan-card--noel'), function (c) { c.remove(); });
+            [].forEach.call(document.querySelectorAll('[data-hors-noel]'), function (e) { e.innerHTML = e.getAttribute('data-hors-noel'); });
             var d = document.querySelector('dialog.bu-pop');
             if (d) d.remove();
             caleBarre();
