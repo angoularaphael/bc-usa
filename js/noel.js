@@ -74,6 +74,30 @@
 
     window.BCNoel = { NOEL_FIN: NOEL_FIN, actif: actif, BOUTON: BOUTON, INCLUS: INCLUS, lien: lien, OFFRES: OFFRES, prix: prix, jours: jours, offresRotation: offresRotation };
 
+    /* LA SAISON (js/noel-saison.js) : des paillettes d'or qui tournent — l'or de
+       « Center » — et, sous la barre, les étoiles de « ★ ÉTATS-UNIS ★ » en
+       guirlande de chapiteau : elles s'allument l'une après l'autre, comme les
+       lettres d'une enseigne d'avenue américaine. */
+    window.NOEL_SAISON = {
+        fin: NOEL_FIN,
+        matiere: 'paillettes',
+        couleurs: ['#f2b24a', '#ffe0a3', '#c98a2a', '#fff3d1'],
+        opacite: 0.85,
+        z: 999,
+        cadre: function () {
+            var header = document.querySelector('header');
+            if (!header || header.querySelector('.bu-enseigne')) return;
+            var n = window.innerWidth < 760 ? 14 : 34;
+            var e = document.createElement('div');
+            e.className = 'bu-enseigne';
+            e.setAttribute('aria-hidden', 'true');
+            var html = '';
+            for (var i = 0; i < n; i++) html += '<i style="--i:' + i + '">★</i>';
+            e.innerHTML = html;
+            header.appendChild(e);
+        }
+    };
+
     /* AVANT LA PREMIÈRE PEINTURE (ce fichier est lu dans la tête de chaque
        page) : data-noel tant que l'offre court, la bande refermée depuis
        moins de 24 h, data-noel-fini ensuite. */
