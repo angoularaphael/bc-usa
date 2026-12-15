@@ -255,3 +255,7 @@ html[data-noel] .home-plans > .plan-card:not(.plan-card--noel) { display: none !
 html[data-noel-fini] .bu-eco { display: none; }
 /* le prix barré et la durée ne se cassent jamais en deux (« 250 / € », « 6 / MOIS ») */
 .bu-prix s, .bu-hero__offre .bu-prix, .bu-hero__duree, .bu-hero__offre > span:first-child { white-space: nowrap; }
+
+/* le pop-up : l'image à côté, plus grande (44 % au lieu de 38 %) et nette (1200 px au lieu de 640 étirés) ; la carte prend le chapiteau de nuit des cartes de Noël */
+.bu-pop__carte { grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    background: radial-gradient(110% 80% at 100% 0%, rgba(232,0,28,.26), transparent 58%), linear-gradient(160deg, #1b1407, #0c0a06 70%); }

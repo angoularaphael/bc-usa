@@ -173,7 +173,7 @@
         d.innerHTML =
             '<div class="bu-pop__carte">' +
             '<button type="button" class="bu-pop__x" data-fermer aria-label="Fermer les offres de Noël"><span aria-hidden="true">✕</span></button>' +
-            '<div class="bu-pop__visuel"><img src="' + racine + 'photo_salle/noel/ring-sapin-640.webp" srcset="' + racine + 'photo_salle/noel/ring-sapin-640.webp 640w, ' + racine + 'photo_salle/noel/ring-sapin-1200.webp 1200w" sizes="300px" width="640" height="332" alt="" decoding="async"></div>' +
+            '<div class="bu-pop__visuel"><img src="' + racine + 'photo_salle/noel/ring-sapin-1200.webp" width="1200" height="622" alt="" decoding="async"></div>' +
             '<div class="bu-pop__corps">' +
             '<p class="bu-pop__k"><span aria-hidden="true">★</span> Offres de Noël <span aria-hidden="true">★</span> <span class="bu-tampon">' + jours() + '</span></p>' +
             '<h2 class="bu-pop__titre" id="bu-pop-titre" data-moi="1 200 m² de combat, six mois, un seul paiement." data-cadeau="Offre-lui 1 200 m² de combat pour six mois.">1 200 m² de combat, six mois, un seul paiement.</h2>' +
