@@ -1,10 +1,7 @@
 /* Abonnements sans engagement — une seule source pour le gant flottant, les bandes
    in-page et le badge de navigation. URLs boutique officielles uniquement. */
 (function () {
-    /* À Noël (js/noel.js, jusqu'au 31/12 à 23 h 59), les deux offres de Noël
-       ouvrent la rotation : Noël 6 mois, Noël 3 mois, puis l'étudiant et
-       l'adulte, qui restent juste après. */
-    const SANS_ENGAGEMENT = [
+    const OFFERS = [
         {
             id: 'etudiant',
             whole: '36',
@@ -14,7 +11,7 @@
             period: 'toutes les 4 semaines',
             hook: 'Carte étudiante demandée à l’inscription. Même cage, même ring, mêmes cours.',
             cta: 'Je m’inscris en étudiant',
-            url: 'https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines&utm_source=clubmma.fr&utm_medium=lien&utm_campaign=noel-2026'
+            url: 'https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines'
         },
         {
             id: 'adulte',
@@ -25,19 +22,13 @@
             period: 'toutes les 4 semaines',
             hook: 'Cours illimités, accès libre 6j/7 et les 5 salles. Résiliation sans préavis.',
             cta: 'Je m’inscris',
-            url: 'https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines&utm_source=clubmma.fr&utm_medium=lien&utm_campaign=noel-2026'
+            url: 'https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines'
         }
     ];
-    const OFFERS = (window.BCNoel ? window.BCNoel.offresRotation() : []).concat(SANS_ENGAGEMENT);
-    /* Noël seul (Eddy, 15/12) : pendant Noël, la rotation ne montre que les offres de Noël ;
-       à minuit le 31, elles s'arrêtent et l'étudiant et l'adulte reviennent */
-    const noelEnCours = () => !!(window.BCNoel && window.BCNoel.actif());
-    const valable = (offer) => offer.noel ? noelEnCours() : !noelEnCours();
 
     /* Le prix se lit 36 et 44 : l'entier en grand, « €99 » en exposant.
        Le lecteur d'écran entend le montant exact. */
     function priceHTML(offer) {
-        if (offer.noel) return window.BCNoel.prix(offer.noel);
         return '<span class="visually-hidden">' + offer.exact + '</span>' +
             '<i class="px" aria-hidden="true">' + offer.whole + '<sup class="px-c">€99</sup></i>';
     }
@@ -75,7 +66,7 @@
     function startRotation(reduceMotion) {
         if (rotateTimer) window.clearInterval(rotateTimer);
         rotateTimer = window.setInterval(() => {
-            do { index = (index + 1) % OFFERS.length; } while (!valable(OFFERS[index]) && index !== 0);
+            index = (index + 1) % OFFERS.length;
             notify();
         }, reduceMotion ? 9000 : ROTATE_MS);
     }
@@ -137,8 +128,7 @@
             if (cta) {
                 cta.href = offer.url;
                 cta.textContent = offer.cta;
-                cta.setAttribute('aria-label', offer.label || `${offer.cta} : ${offer.exact} toutes les 4 semaines, sans engagement`);
-                root.dataset.offer = offer.id;
+                cta.setAttribute('aria-label', `${offer.cta} : ${offer.exact} toutes les 4 semaines, sans engagement`);
             }
         });
     }
@@ -199,7 +189,7 @@
             </button>
             <div class="offer-glove-panel" id="offer-glove-panel">
                 <button type="button" class="offer-glove-close" aria-label="Masquer les offres">&times;</button>
-                <p class="offer-glove-kicker" data-offer-gkicker>Sans engagement</p>
+                <p class="offer-glove-kicker">Sans engagement</p>
                 <p class="offer-glove-price" data-offer-price></p>
                 <p class="offer-glove-meta"><span data-offer-title></span> · <span data-offer-period></span></p>
                 <p class="offer-glove-hook" data-offer-hook></p>
@@ -215,7 +205,6 @@
         const periodEl = widget.querySelector('[data-offer-period]');
         const hookEl = widget.querySelector('[data-offer-hook]');
         const ctaEl = widget.querySelector('[data-offer-cta]');
-        const gKicker = widget.querySelector('[data-offer-gkicker]');
 
         subscribe((offer) => {
             priceEl.innerHTML = priceHTML(offer);
@@ -224,8 +213,7 @@
             hookEl.textContent = offer.hook;
             ctaEl.href = offer.url;
             ctaEl.textContent = offer.cta;
-            ctaEl.setAttribute('aria-label', offer.label || `${offer.cta} : ${offer.exact} toutes les 4 semaines, sans engagement`);
-            gKicker.textContent = offer.noel ? '★ Noël · jusqu’au 31/12' : 'Sans engagement';
+            ctaEl.setAttribute('aria-label', `${offer.cta} : ${offer.exact} toutes les 4 semaines, sans engagement`);
             widget.dataset.offer = offer.id;
             if (!reduceMotion && widget.classList.contains('is-expanded')) {
                 widget.classList.remove('is-swap');
