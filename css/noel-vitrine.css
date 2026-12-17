@@ -93,3 +93,5 @@ html[data-noel-fini] .nv, html[data-noel-fini] .nv-talon { display: none !import
 /* l'ancre à gauche : la vitrine naît du coin gauche */
 .nv.nv--gauche { transform-origin: 0 100%; }
 .nv--gauche .nv__x { justify-self: end; }
+/* le crochet du site (la roue, le gant) s'efface le temps que la vitrine est ouverte */
+.nv-ancre--grandit { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s !important; }

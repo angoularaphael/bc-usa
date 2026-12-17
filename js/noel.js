@@ -314,7 +314,7 @@
     /* LA VITRINE DES DEUX AFFICHES (Eddy, 17/12 au soir) : le gant grandit en affiche entière, six mois puis trois
        (js/noel-vitrine.js) ; jamais pendant que son panneau est ouvert. */
     if (actif()) {
-        window.NOEL_VITRINE = { fin: NOEL_FIN, source: 'clubmma.fr', images: '/photo_salle/noel/vitrine/', ancre: '.offer-glove-hand', chat: '.offer-glove-hand[aria-expanded="true"]', talon: false };
+        window.NOEL_VITRINE = { fin: NOEL_FIN, source: 'clubmma.fr', images: '/photo_salle/noel/vitrine/', ancre: '.offer-glove-hand', efface: '.offer-glove', chat: '.offer-glove-hand[aria-expanded="true"]', talon: false };
         if (!document.querySelector('link[href*="noel-vitrine.css"]')) { var lv = document.createElement('link'); lv.rel = 'stylesheet'; lv.href = '/css/noel-vitrine.css?v=1'; document.head.appendChild(lv); }
         if (!document.querySelector('script[src*="noel-vitrine.js"]')) { var sv = document.createElement('script'); sv.src = '/js/noel-vitrine.js?v=1'; sv.defer = true; document.head.appendChild(sv); }
     }

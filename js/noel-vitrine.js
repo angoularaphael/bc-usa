@@ -104,7 +104,13 @@
     });
     return true;
   };
-  var talonVisible = function () { return !t || (!t.classList.contains("nv-talon--cache") && t.classList.contains("is-in")); };
+  var ancreVisible = function () {
+    var a = document.querySelector(C.ancre);
+    if (!a || !a.getClientRects().length) return false;
+    var r = a.getBoundingClientRect(), cs = getComputedStyle(a);
+    return +cs.opacity > .5 && cs.visibility !== "hidden" && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+  };
+  var talonVisible = function () { return t ? (!t.classList.contains("nv-talon--cache") && t.classList.contains("is-in")) : ancreVisible(); };
   var libre = function () {
     return !eteinte && !document.hidden && !chatOuvert() && talonVisible()
       && !document.querySelector("dialog[open]") && !document.documentElement.classList.contains("is-menu-open");
@@ -137,6 +143,7 @@
     ouverte = true; fois++; i = 0;
     offres.forEach(function (o) { var im = o.querySelector("img"); if (im) im.removeAttribute("loading"); });
     if (t) t.classList.add("nv-talon--grandit");
+    else { var an = document.querySelector(C.ancre); if (an) (C.efface ? an.closest(C.efface) || an : an).classList.add("nv-ancre--grandit"); }
     v.classList.add("is-ouverte");
     montrer(0);
   };
@@ -146,6 +153,7 @@
       ouverte = false;
       v.classList.remove("is-ouverte");
       if (t) t.classList.remove("nv-talon--grandit");
+      [].forEach.call(document.querySelectorAll(".nv-ancre--grandit"), function (e) { e.classList.remove("nv-ancre--grandit"); });
       if (v.contains(document.activeElement) && t) t.focus();
     }
     clearTimeout(attente);
