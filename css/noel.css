@@ -259,3 +259,24 @@ html[data-noel-fini] .bu-eco { display: none; }
 /* le pop-up : l'image à côté, plus grande (44 % au lieu de 38 %) et nette (1200 px au lieu de 640 étirés) ; la carte prend le chapiteau de nuit des cartes de Noël */
 .bu-pop__carte { grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
     background: radial-gradient(110% 80% at 100% 0%, rgba(232,0,28,.26), transparent 58%), linear-gradient(160deg, #1b1407, #0c0a06 70%); }
+/* =====================================================================
+   SAISON SEULE, PARTOUT (Eddy, 17/12 : « the 36 and 44 offers are still
+   there »). Jusqu'au 31 à minuit, plus d'étudiant ni d'adulte à l'écran :
+   ce qui les vend est marqué [data-hors-noel] et revient seul à minuit.
+   ===================================================================== */
+html[data-noel] [data-hors-noel] { display: none !important; }
+/* le renvoi du comptant : la carte de nuit, sur deux colonnes */
+.plan-card.plan-card--renvoi { background: radial-gradient(90% 80% at 100% 0%, rgba(201,162,39,.22), transparent 60%), linear-gradient(160deg, #13203c, #0a1020);
+  color: #f6ead2; border-color: rgba(201,162,39,.65); }
+.plan-card--renvoi h3 { color: #fff; }
+.plan-card--renvoi .plan-period { color: rgba(246,234,210,.78); }
+.plan-card--renvoi .plan-price { color: #e9c46a; }
+.plan-card--renvoi .plan-price small { color: rgba(246,234,210,.7); }
+.bu-renvoi__barre { color: rgba(246,234,210,.72); font-size: .92rem; margin: -.3rem 0 1rem; }
+@media (min-width: 993px) { .plan-grid--3 > .plan-card--renvoi { grid-column: span 2; } }
+/* l'aide au choix : la carte de Noël en tête, toute la largeur */
+.decide-card.decide-card--noel { grid-column: 1 / -1; background: radial-gradient(70% 120% at 100% 0%, rgba(201,162,39,.2), transparent 60%), linear-gradient(160deg, #13203c, #0a1020);
+  color: #f6ead2; border-color: rgba(201,162,39,.65); }
+.decide-card--noel h3 { color: #fff; }
+.decide-card--noel p { color: rgba(246,234,210,.82); }
+.decide-card--noel a { color: #e9c46a; font-weight: 700; }

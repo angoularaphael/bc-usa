@@ -185,7 +185,7 @@
             '<p class="bu-pop__inclus">' + INCLUS + ' · <span data-moi="aucun prélèvement ensuite." data-cadeau="inscription à son nom, badge à retirer au 388 avenue des États-Unis.">aucun prélèvement ensuite.</span></p>' +
             '<p class="bu-pop__3x">En 3x par carte, les 6 mois : ' + (window.NoelEcheancier ? window.NoelEcheancier(149).join(', ') : '49,68 € aujourd’hui, puis 49,66 € à 30 et 60 jours') + '</p>' +
             '<a class="btn bu-btn bu-pop__go" href="' + lien('popup', 'pour-moi') + '" target="_blank" rel="noopener">' + BOUTON + '</a>' +
-            '<p class="bu-pop__pied">Carte bancaire en une fois ou en 3x sans frais, PayPal en une fois ou en 3x si ton compte est éligible. Toute l’année, sans engagement : <a href="' + racine + 'abonnements/#sans-engagement">36,99 € étudiant, 44,99 € adulte</a>.</p>' +
+            '<p class="bu-pop__pied">Carte bancaire en une fois ou en 3x sans frais, PayPal en une fois ou en 3x si ton compte est éligible.</p>' +
             '</div></div>';
         document.body.appendChild(d);
         var carte = d.querySelector('.bu-pop__carte');
@@ -311,4 +311,7 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
     else demarrer();
+    /* SAISON SEULE (17/12) : le gant ne montre plus que Noël ; son nom suit, pour qui l'entend au lecteur d'écran */
+    function nommerGant() { if (!actif()) return; [].forEach.call(document.querySelectorAll('.offer-glove[aria-label]'), function (g) { g.setAttribute('aria-label', 'Offres de Noël'); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nommerGant); else nommerGant();
 })();
