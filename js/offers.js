@@ -1,7 +1,7 @@
 /* Abonnements sans engagement — une seule source pour le gant flottant, les bandes
    in-page et le badge de navigation. URLs boutique officielles uniquement. */
 (function () {
-    /* À Noël (js/noel.js, jusqu'au 31/12 à 23 h 59), les deux offres de Noël
+    /* À Noël (js/noel.js, jusqu'au 10/01 à 23 h 59), les deux offres de Noël
        ouvrent la rotation : Noël 6 mois, Noël 3 mois, puis l'étudiant et
        l'adulte, qui restent juste après. */
     const SANS_ENGAGEMENT = [
@@ -225,7 +225,7 @@
             ctaEl.href = offer.url;
             ctaEl.textContent = offer.cta;
             ctaEl.setAttribute('aria-label', offer.label || `${offer.cta} : ${offer.exact} toutes les 4 semaines, sans engagement`);
-            gKicker.textContent = offer.noel ? '★ Noël · jusqu’au 31/12' : 'Sans engagement';
+            gKicker.textContent = offer.noel ? '★ Noël · jusqu’au 10/01' : 'Sans engagement';
             widget.dataset.offer = offer.id;
             if (!reduceMotion && widget.classList.contains('is-expanded')) {
                 widget.classList.remove('is-swap');

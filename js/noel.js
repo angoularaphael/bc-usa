@@ -1,7 +1,7 @@
 /* =====================================================================
    NOËL — ÉTATS-UNIS · une seule source (14 décembre 2026)
 
-   Les Offres de Noël 2026 du réseau, jusqu'au 31/12 à 23 h 59 (heure de
+   Les Offres de Noël 2026 du réseau, jusqu'au 10/01 à 23 h 59 (heure de
    Paris). Faits relus sur la boutique (/offre-noel et /api/products) le
    14/12 : noel-6-mois 149 € (le comptant 6 mois est à 250 €), noel-3-mois
    99 € (le comptant 3 mois est à 150 €), badge et frais d'inscription
@@ -22,7 +22,7 @@
    contact, planning, horaires, partenaires ni mentions légales.
    ===================================================================== */
 (function () {
-    var NOEL_FIN = '2026-12-31T23:59:59+01:00';
+    var NOEL_FIN = '2027-01-10T23:59:59+01:00';
     var FIN = Date.parse(NOEL_FIN);
     var actif = function (t) { return (t || Date.now()) < FIN; };
     var BOUTON = 'JE PROFITE DES OFFRES DE NOËL';
@@ -32,6 +32,11 @@
     function lien(support, contenu) {
         var q = 'utm_source=clubmma.fr&utm_medium=' + support + '&utm_campaign=noel-2026';
         return PAGE + '?' + q + (contenu ? '&utm_content=' + contenu : '');
+    }
+
+    /* Droit au paiement de la formule choisie (prolongation du 1er janvier) */
+    function payer(o, support) {
+        return 'https://boutique.boxingcenter.fr/inscription?product=' + o.cle + '-mois&utm_source=clubmma.fr&utm_medium=' + support + '&utm_campaign=noel-2026';
     }
 
     /* Les deux formules, dans l'ordre imposé : six mois, puis trois. */
@@ -54,7 +59,7 @@
     /* Le compte des jours, au calendrier de Paris */
     function jours() {
         var p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('/');
-        var n = Math.round((Date.UTC(2026, 11, 31) - Date.UTC(+p[2], +p[1] - 1, +p[0])) / 864e5);
+        var n = Math.round((Date.UTC(2027, 0, 10) - Date.UTC(+p[2], +p[1] - 1, +p[0])) / 864e5);
         return n <= 0 ? 'dernier jour' : 'J-' + n;
     }
 
@@ -66,7 +71,7 @@
                 id: o.cle,
                 noel: o,
                 exact: o.prix + ' €',
-                kicker: '★ Noël · ' + o.duree + ' · jusqu’au 31/12',
+                kicker: '★ Noël · ' + o.duree + ' · jusqu’au 10/01',
                 title: 'Noël',
                 period: o.duree + ', réglés une fois',
                 hook: INCLUS + '. Rien n’est prélevé ensuite.',
@@ -175,7 +180,7 @@
             '<button type="button" class="bu-pop__x" data-fermer aria-label="Fermer les offres de Noël"><span aria-hidden="true">✕</span></button>' +
             '<div class="bu-pop__visuel"><img src="' + racine + 'photo_salle/noel/ring-sapin-1200.webp" width="1200" height="622" alt="" decoding="async"></div>' +
             '<div class="bu-pop__corps">' +
-            '<p class="bu-pop__k"><span aria-hidden="true">★</span> Offres de Noël <span aria-hidden="true">★</span> <span class="bu-tampon">' + jours() + '</span></p>' +
+            '<p class="bu-pop__k"><span aria-hidden="true">★</span> C’est le moment de t’inscrire <span aria-hidden="true">★</span> <span class="bu-tampon">' + jours() + '</span></p>' +
             '<h2 class="bu-pop__titre" id="bu-pop-titre" data-moi="1 200 m² de combat, six mois, un seul paiement." data-cadeau="Offre-lui 1 200 m² de combat pour six mois.">1 200 m² de combat, six mois, un seul paiement.</h2>' +
             '<div class="bu-pop__pour" role="radiogroup" aria-label="Pour qui ?">' +
             '<button type="button" role="radio" aria-checked="true" data-pour="pour-moi">Pour moi</button>' +
@@ -262,7 +267,7 @@
     }
 
     /* Noël seul (Eddy, 15/12) : sur l'accueil, les cartes étudiant et adulte s'effacent (CSS, sous data-noel)
-       et deux cartes de Noël prennent la place ; à minuit le 31, elles disparaissent et les autres reviennent. */
+       et deux cartes de Noël prennent la place ; à minuit le 10 janvier, elles disparaissent et les autres reviennent. */
     function vitrine() {
         var g = document.querySelector('.home-plans');
         if (!g || g.querySelector('.plan-card--noel')) return;
@@ -272,15 +277,15 @@
             if (k) { k.setAttribute('data-hors-noel', k.textContent); k.textContent = 'Offres de Noël'; }
             if (h) { h.setAttribute('data-hors-noel', h.innerHTML); h.innerHTML = 'Noël <span>sur le ring</span>'; }
             var p = h && h.nextElementSibling && h.nextElementSibling.tagName === 'P' ? h.nextElementSibling : null;
-            if (p) { p.setAttribute('data-hors-noel', p.innerHTML); p.textContent = 'Six ou trois mois de cours à volonté dans les cinq salles, le badge et l’inscription compris, réglés une seule fois : rien n’est prélevé ensuite. Jusqu’au 31 décembre, 23 h 59.'; }
+            if (p) { p.setAttribute('data-hors-noel', p.innerHTML); p.textContent = 'Six ou trois mois de cours à volonté dans les cinq salles, le badge et l’inscription compris, réglés une seule fois : rien n’est prélevé ensuite. Jusqu’au 10 janvier, 23 h 59.'; }
         }
         g.insertAdjacentHTML('afterbegin', OFFRES.map(function (o, i) {
             return '<article class="plan-card plan-card--noel' + (i === 0 ? ' plan-card--featured' : '') + '">' +
-                '<span class="plan-badge">★ Noël · jusqu’au 31/12</span><h3>' + o.duree + '</h3>' +
+                '<span class="plan-badge">★ Noël · jusqu’au 10/01</span><h3>' + o.duree + '</h3>' +
                 '<p class="plan-period">Réglés une fois · rien de prélevé ensuite</p>' +
                 '<p class="plan-price">' + prix(o) + '</p>' + eco(o) +
                 '<ul><li>' + INCLUS + '</li><li>Cours illimités dans les 5 salles, dont la cage de l’avenue des États-Unis</li><li>À offrir : le badge attend à l’accueil, à son nom</li></ul>' +
-                '<a href="' + lien('encart', 'vitrine-' + o.cle) + '" class="btn btn-primary">' + BOUTON + '</a></article>';
+                '<a href="' + payer(o, 'encart') + '" class="btn btn-primary">JE PRENDS LES ' + o.duree.toUpperCase() + ' · ' + o.prix + ' €</a></article>';
         }).join(''));
     }
 
@@ -297,7 +302,7 @@
         tamponsHeros();
         caleBarre();
         armer();
-        /* minuit le 31 : la page ouverte s'éteint */
+        /* minuit le 10 janvier : la page ouverte s'éteint */
         var reste = FIN - Date.now();
         if (reste < 2147483647) window.setTimeout(function () {
             document.documentElement.removeAttribute('data-noel');

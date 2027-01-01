@@ -17,7 +17,7 @@
         site à cet endroit (jamais sur un lien, un bouton, un champ) ;
      3. le cadre : l'ornement posé sous la barre (donné par le site) ;
      4. le chrono : chaque [data-noel-chrono] compte à la seconde jusqu'au
-        31/12 à 23 h 59 59 (heure de Paris) — le dernier round de l'année.
+        10/01 à 23 h 59 59 (heure de Paris) — le dernier round de l'année.
    Coûts tenus : 40 particules sur téléphone, 70 sur ordinateur ; le
    canevas dort onglet caché ; rien ne bouge en prefers-reduced-motion
    (le chrono, lui, compte toujours). Après l'heure : tout s'éteint.

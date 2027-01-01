@@ -87,7 +87,7 @@
     };
     var jours = function () {
       var p = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("/");
-      var n = Math.round((Date.UTC(2026, 11, 31) - Date.UTC(+p[2], +p[1] - 1, +p[0])) / 864e5);
+      var n = Math.round((Date.UTC(2027, 0, 10) - Date.UTC(+p[2], +p[1] - 1, +p[0])) / 864e5);
       return n <= 0 ? "dernier jour" : "J-" + n;
     };
     var texte = function (s) { var d = document.createElement("span"); d.textContent = String(s); return d.innerHTML; };

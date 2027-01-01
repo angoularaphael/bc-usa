@@ -6,7 +6,7 @@
    Noël, le bronze passe à l'or (#f2b24a) et la ligne étoilée devient
    « ★ Offres de Noël ★ », « Noël » écrit dans le script du logo. Un seul
    rouge : le tampon qui compte les jours.
-   Après le 31/12 à 23 h 59, html[data-noel-fini] efface tout [data-noel-seul].
+   Après le 10/01 à 23 h 59, html[data-noel-fini] efface tout [data-noel-seul].
    ===================================================================== */
 :root {
     --bu-or: #f2b24a;
