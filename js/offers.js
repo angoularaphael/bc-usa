@@ -1,7 +1,7 @@
 /* Abonnements sans engagement — une seule source pour le gant flottant, les bandes
    in-page et le badge de navigation. URLs boutique officielles uniquement. */
 (function () {
-    /* À Noël (js/noel.js, jusqu'au 10/01 à 23 h 59), les deux offres de Noël
+    /* À Noël (js/noel.js, jusqu'au 30/01/2027 à 23 h 59), les deux offres de Noël
        ouvrent la rotation : Noël 6 mois, Noël 3 mois, puis l'étudiant et
        l'adulte, qui restent juste après. */
     const SANS_ENGAGEMENT = [
@@ -30,7 +30,7 @@
     ];
     const OFFERS = (window.BCNoel ? window.BCNoel.offresRotation() : []).concat(SANS_ENGAGEMENT);
     /* Noël seul (Eddy, 15/12) : pendant Noël, la rotation ne montre que les offres de Noël ;
-       à minuit le 31, elles s'arrêtent et l'étudiant et l'adulte reviennent */
+       à minuit le 30 janvier, elles s'arrêtent et l'étudiant et l'adulte reviennent */
     const noelEnCours = () => !!(window.BCNoel && window.BCNoel.actif());
     const valable = (offer) => offer.noel ? noelEnCours() : !noelEnCours();
 
@@ -103,12 +103,13 @@
     window.initOffers = function initOffers(reduceMotion) {
         startRotation(reduceMotion);
         injectStrips();
+        if (noelEnCours()) window.BCNoel.armerAvenue(document);
         initGlove(reduceMotion);
     };
 
     function stripHTML(variant) {
         return `
-            <aside class="offer-strip offer-strip--${variant}" data-offer-strip aria-label="Abonnement sans engagement">
+            <aside class="offer-strip offer-strip--${variant}" data-offer-strip data-hors-noel aria-label="Abonnement sans engagement">
                 <div class="container offer-strip-inner">
                     <div class="offer-strip-glove" aria-hidden="true">
                         <img src="${GLOVE_SRC}" alt="" width="80" height="80" decoding="async">
@@ -143,11 +144,19 @@
         });
     }
 
+    /* À Noël, la bande laisse la place à l'enseigne (sous le héros, entre deux disciplines) et à la sortie (avant le
+       pied de page) ; la bande ordinaire attend dessous, [data-hors-noel], et revient le 30 janvier à minuit. */
+    function avenue(variant) {
+        if (!noelEnCours()) return '';
+        return variant === 'footer' ? window.BCNoel.sortie() : window.BCNoel.enseigne(variant);
+    }
+
     function injectAfter(el, variant) {
         if (!el) return;
         el.insertAdjacentHTML('afterend', stripHTML(variant));
         const node = el.nextElementSibling;
         if (node && node.hasAttribute('data-offer-strip')) bindStrip(node);
+        el.insertAdjacentHTML('afterend', avenue(variant));
     }
 
     function injectBefore(el, variant) {
@@ -155,6 +164,7 @@
         el.insertAdjacentHTML('beforebegin', stripHTML(variant));
         const node = el.previousElementSibling;
         if (node && node.hasAttribute('data-offer-strip')) bindStrip(node);
+        el.insertAdjacentHTML('beforebegin', avenue(variant));
     }
 
     function injectStrips() {
@@ -207,6 +217,11 @@
             </div>
         `;
         document.body.appendChild(widget);
+        if (noelEnCours()) {
+            /* à Noël : le gant rouge de l'affiche, le prix dessus, et la flèche à ampoules au-dessus de la carte */
+            widget.querySelector('.offer-glove-hand img').src = GLOVE_SRC.replace('hero_gants.webp', 'noel/gant-240.webp');
+            window.BCNoel.fleche(widget);
+        }
 
         const hand = widget.querySelector('.offer-glove-hand');
         const closeBtn = widget.querySelector('.offer-glove-close');
@@ -225,7 +240,7 @@
             ctaEl.href = offer.url;
             ctaEl.textContent = offer.cta;
             ctaEl.setAttribute('aria-label', offer.label || `${offer.cta} : ${offer.exact} toutes les 4 semaines, sans engagement`);
-            gKicker.textContent = offer.noel ? '★ Noël · jusqu’au 10/01' : 'Sans engagement';
+            gKicker.textContent = offer.noel ? offer.kicker : 'Sans engagement';
             widget.dataset.offer = offer.id;
             if (!reduceMotion && widget.classList.contains('is-expanded')) {
                 widget.classList.remove('is-swap');
@@ -310,12 +325,16 @@
             if (expanded) collapseSoon();
         });
 
-        const plans = document.querySelector('#abonnements, #offres, .home-plans, .plan-grid');
-        if (plans && 'IntersectionObserver' in window) {
-            new IntersectionObserver((entries) => {
-                coverPlans = entries[0].isIntersecting;
+        /* la carte reste repliée devant tout ce qui montre déjà les prix : les abonnements, l'enseigne, la sortie */
+        const plans = document.querySelectorAll('#abonnements, #offres, .home-plans, .plan-grid, .av, .so');
+        if (plans.length && 'IntersectionObserver' in window) {
+            const vus = new Set();
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((e) => (e.isIntersecting ? vus.add(e.target) : vus.delete(e.target)));
+                coverPlans = vus.size > 0;
                 if (coverPlans) setExpanded(false);
-            }, { threshold: 0.15 }).observe(plans);
+            }, { threshold: 0.15 });
+            plans.forEach((p) => io.observe(p));
         }
 
         window.addEventListener('scroll', onScroll, { passive: true });

@@ -34,8 +34,12 @@
      (etiquette : « Annonce » sur un média), une souche à droite du talon
      dont le texte tourne quand l'offre change (souche : le vol de Blagnac).
 
+   v4 (28/12) : plus aucun son (une page ne sonne pas toute seule) ; le talon attend que son affiche soit
+   chargée ; il dit l'offre qu'il montre (événement « noel:talon »), pour que la carte de l'autre coin
+   montre l'autre.
+
    Réglage par site (avant ce script) :
-     window.NOEL_VITRINE = { fin, source, images, ancre, chat, talon, efface, muet,
+     window.NOEL_VITRINE = { fin, source, images, ancre, chat, talon, efface,
                              coin, bord, sol, cache, classe, etiquette, souche, soucheTitre }
        fin    : NOEL_FIN du site (rien après l'heure)
        source : utm_source du site
@@ -45,7 +49,8 @@
        chat   : sélecteur vrai quand l'assistant est OUVERT (à sa fermeture, la vitrine se relance)
        talon  : false si l'ancre est déjà un crochet (le gant d'États-Unis)
        efface : l'ancre (ou son parent) à effacer pendant que la vitrine est ouverte
-       muet   : fonction, vraie si le son du site est coupé
+       signe  : avec talon:false, la carte du site dont la présence à l'écran permet d'ouvrir (la couronne de Minimes) ;
+                l'ancre reste le bouton de l'assistant : l'affiche s'ouvre juste au-dessus de lui
        coin   : sans ancre visible, le talon se pose au coin au lieu de disparaître
        bord   : marge au bord de l'écran, en px, ou fonction qui la rend (8 ; au coin : 16 au moins)
        sol    : hauteur au-dessus du bas de l'écran, au coin, en px (20)
@@ -85,13 +90,13 @@
     var lien = function (contenu) {
       return "https://boutique.boxingcenter.fr/offre-noel?utm_source=" + encodeURIComponent(C.source) + "&utm_medium=vitrine&utm_campaign=noel-2026&utm_content=" + contenu;
     };
+    /* le round en cours (C.rounds, les quatre dates de janvier), et le jour où il sonne */
     var jours = function () {
-      var p = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("/");
-      var n = Math.round((Date.UTC(2027, 0, 10) - Date.UTC(+p[2], +p[1] - 1, +p[0])) / 864e5);
-      return n <= 0 ? "dernier jour" : "J-" + n;
+      var R = C.rounds || [], i = 0;
+      while (i < R.length - 1 && Date.now() >= Date.parse(R[i] + "T23:59:59+01:00")) i++;
+      return R.length ? "Round " + (i + 1) + "/" + R.length + " · " + +R[i].slice(8) + " janv." : "";
     };
     var texte = function (s) { var d = document.createElement("span"); d.textContent = String(s); return d.innerHTML; };
-    var muet = function () { try { return C.muet ? !!C.muet() : false; } catch (e) { return false; } };
     var chatOuvert = function () { return !!(C.chat && document.querySelector(C.chat)); };
     var couvert = function () { return !!(C.cache && document.querySelector(C.cache)); };
     var classe = C.classe ? " " + C.classe : "";
@@ -182,7 +187,7 @@
       if (C.coin) { poser(false, Math.max(bord(), 16), "calc(" + SOL + "px + env(safe-area-inset-bottom, 0px))"); return true; }
       return false;
     };
-    var talonVisible = function () { return t ? (!t.classList.contains("nv-talon--cache") && t.classList.contains("is-in")) : !!ancre(); };
+    var talonVisible = function () { return t ? (!t.classList.contains("nv-talon--cache") && t.classList.contains("is-in")) : C.signe ? !!document.querySelector(C.signe) : !!ancre(); };
     /* ce qui interdit d'ouvrir, et d'aller jusqu'au bout : un assistant, un menu, une fenêtre, une page passée derrière */
     var gene = function () {
       return eteinte || document.hidden || chatOuvert() || couvert() || !!document.querySelector("dialog[open]")
@@ -190,9 +195,22 @@
     };
     var libre = function () { return !gene() && talonVisible(); };
 
+    /* une affiche ne se montre jamais avant d'être décodée : jamais de cadre vide à l'écran */
+    var prete = function (k, oui, non) {
+      var im = offres[k] && offres[k].querySelector("img"), dit = false;
+      if (!im) { non(); return; }
+      im.removeAttribute("loading");
+      var dire = function (f) { return function () { if (!dit) { dit = true; f(); } }; };
+      if (im.decode) im.decode().then(dire(oui), dire(non)); else if (im.complete) dire(oui)(); else { im.onload = dire(oui); im.onerror = dire(non); }
+      setTimeout(dire(non), 9000);
+    };
+    var premierePrete = false;
     var montrer = function (k) {
       offres.forEach(function (o, n) {
         var oui = n === k;
+        /* l'affiche qui part reste pleine sous celle qui arrive : on ne voit pas le fond entre les deux */
+        o.classList.toggle("sort", !oui && k > 0 && n === k - 1);
+        o.classList.toggle("entre", oui && k > 0);
         o.classList.toggle("is-la", oui);
         o.classList.remove("joue");
         if (oui) { o.removeAttribute("aria-hidden"); o.removeAttribute("tabindex"); } else { o.setAttribute("aria-hidden", "true"); o.tabIndex = -1; }
@@ -200,7 +218,7 @@
       traits.forEach(function (tr, n) { tr.classList.toggle("is-fait", n < k); tr.classList.toggle("is-cours", n === k); tr.classList.remove("is-pause"); });
       void offres[k].offsetWidth;
       offres[k].classList.add("joue");
-      if (!reduit && !muet() && window.NoelSon && window.NoelSon.tinte) setTimeout(function () { if (ouverte) window.NoelSon.tinte(k ? 1318.5 : 1568); }, 160);
+      dire(k);
       debut = performance.now(); reste = DUREE;
       clearTimeout(pas); pas = setTimeout(suivant, reste);
     };
@@ -210,15 +228,18 @@
       if (gene() && !survol) { fermer(); return; }
       i++;
       if (i >= offres.length) { fermer(); return; }
-      montrer(i);
+      var k = i;
+      prete(k, function () { if (ouverte && i === k) montrer(k); }, function () { if (ouverte && i === k) fermer(); });
     };
     var ouvrir = function (aLaMain) {
       if (ouverte || eteinte || chatOuvert() || couvert() || (!aLaMain && !libre())) return;
+      if (!premierePrete) { prete(0, function () { premierePrete = true; ouvrir(aLaMain); }, function () { clearTimeout(attente); attente = setTimeout(essayer, 6000); }); return; }
       placer();
       ouverte = true; fois++; i = 0;
       offres.forEach(function (o) { var im = o.querySelector("img"); if (im) im.removeAttribute("loading"); });
       if (t) t.classList.add("nv-talon--grandit");
-      else { var an = ancre() || { el: document.querySelector(C.ancre) }; if (an.el) (C.efface ? an.el.closest(C.efface) || an.el : an.el).classList.add("nv-ancre--grandit"); }
+      else if (!C.signe) { var an = ancre() || { el: document.querySelector(C.ancre) }; if (an.el) (C.efface ? an.el.closest(C.efface) || an.el : an.el).classList.add("nv-ancre--grandit"); }
+      document.documentElement.classList.add("nv-est-ouverte");   /* la feuille du site efface ce qui tient dans le même coin */
       v.classList.add("is-ouverte");
       montrer(0);
     };
@@ -227,6 +248,7 @@
       if (ouverte) {
         ouverte = false;
         v.classList.remove("is-ouverte");
+        document.documentElement.classList.remove("nv-est-ouverte");
         if (t) t.classList.remove("nv-talon--grandit");
         [].forEach.call(document.querySelectorAll(".nv-ancre--grandit"), function (e) { e.classList.remove("nv-ancre--grandit"); });
         if (v.contains(document.activeElement) && t) t.focus();
@@ -299,16 +321,22 @@
 
     /* le talon : il apparaît après le premier écran, passe de six à trois mois, respire ; il se cache quand l'assistant s'ouvre */
     var alterne = 0;
+    /* LES DEUX COINS DU RING (28/12) : l'offre montrée ici se dit au reste de la page ; la carte posée dans
+       l'autre coin prend alors l'autre offre. Les deux ne montrent jamais la même au même moment. */
+    var dire = function (k) { try { document.dispatchEvent(new CustomEvent("noel:talon", { detail: { k: k } })); } catch (e) { /* rien */ } };
     var tourner = function () {
       if (!t || ouverte) return;
       var vs = t.querySelectorAll(".nv-talon__v");
       alterne = (alterne + 1) % vs.length;
       [].forEach.call(vs, function (e, n) { e.classList.toggle("is-la", n === alterne); });
       if (souche && C.souche[alterne]) tourne(souche, C.souche[alterne]);
+      if (t.classList.contains("is-in")) dire(alterne);
       if (!reduit) { t.classList.remove("nv-talon--respire"); void t.offsetWidth; t.classList.add("nv-talon--respire"); }
     };
     var etat = function () {
       if (!t || ouverte) return;   /* ouverte : le talon est déjà effacé sous l'affiche, rien ne bouge */
+      var im = t.querySelector("img");
+      if (im && !(im.complete && im.naturalWidth)) return;   /* le talon n'apparaît qu'avec son affiche : jamais une boîte vide */
       var cache = chatOuvert() || couvert() || !placer();
       t.classList.toggle("nv-talon--cache", cache);
       t.classList.toggle("is-in", !cache && (scrollY > innerHeight * .35 || document.documentElement.scrollHeight <= innerHeight * 1.4));
@@ -341,7 +369,7 @@
     setTimeout(function () { OFFRES.forEach(function (o) { var im = new Image(); im.decoding = "async"; im.src = o.img + "-720.webp"; }); }, 2500);
     /* une porte pour le reste du site (et pour la relecture) : ouvrir la vitrine à la demande */
     window.NoelVitrine = { ouvrir: function () { ouvrir(true); }, fermer: function () { fermer(); } };
-    /* minuit le 31 : la vitrine et le talon s'en vont d'eux-mêmes */
+    /* au dernier gong : la vitrine et le talon s'en vont d'eux-mêmes */
     var resteFin = Date.parse(C.fin) - Date.now();
     if (resteFin < 2147483647) setTimeout(function () { fermer(true); v.remove(); if (t) t.remove(); }, resteFin + 1000);
   }

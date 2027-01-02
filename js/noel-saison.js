@@ -16,8 +16,9 @@
      2. le geste : toucher le fond de la page fait jaillir la matière du
         site à cet endroit (jamais sur un lien, un bouton, un champ) ;
      3. le cadre : l'ornement posé sous la barre (donné par le site) ;
-     4. le chrono : chaque [data-noel-chrono] compte à la seconde jusqu'au
-        10/01 à 23 h 59 59 (heure de Paris) — le dernier round de l'année.
+     4. le chrono : chaque [data-noel-chrono] compte à la seconde jusqu'à la
+        fin du round en cours (SAISON.rounds, donné par le site), et jusqu'à
+        SAISON.fin dans le dernier. Au gong, le round suivant s'allume seul.
    Coûts tenus : 40 particules sur téléphone, 70 sur ordinateur ; le
    canevas dort onglet caché ; rien ne bouge en prefers-reduced-motion
    (le chrono, lui, compte toujours). Après l'heure : tout s'éteint.
@@ -34,8 +35,19 @@
 
   /* ------------------------------ le chrono ------------------------------ */
   var deux = function (n) { return (n < 10 ? '0' : '') + n; };
+  /* LES ROUNDS DE JANVIER (2/01/2027) — Noël joue les prolongations : quatre rounds, quatre dates écrites sur
+     la page. Le chrono vise la fin du round en cours ; la vraie fin des offres reste SAISON.fin. */
+  var ROUNDS = (SAISON.rounds || []).map(function (d) { return Date.parse(d + 'T23:59:59+01:00'); });
+  function round() {
+    var n = Date.now(), i = 0;
+    while (i < ROUNDS.length - 1 && n >= ROUNDS[i]) i++;
+    return { n: i + 1, sur: ROUNDS.length, fin: ROUNDS.length ? Math.min(ROUNDS[i], FIN) : FIN };
+  }
+  var auRound = 0;
   function chrono() {
-    var r = Math.max(0, FIN - Date.now());
+    var R = round(), r = Math.max(0, R.fin - Date.now());
+    /* le gong : la page restée ouverte passe d'elle-même au round suivant */
+    if (R.n !== auRound) { if (auRound && window.NoelRounds) window.NoelRounds(); auRound = R.n; }
     var j = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, s = Math.floor(r / 1e3) % 60;
     var els = document.querySelectorAll('[data-noel-chrono]');
     for (var i = 0; i < els.length; i++) {
@@ -48,11 +60,12 @@
           if (u[k].textContent !== v) u[k].textContent = v;
         }
       } else {
-        el.textContent = j + ' j ' + deux(h) + ':' + deux(m) + ':' + deux(s);
+        var c = (j ? j + ' j ' : '') + deux(h) + ':' + deux(m) + ':' + deux(s);
+        el.textContent = R.sur && el.getAttribute('data-noel-chrono') === 'round' ? 'Round ' + R.n + '/' + R.sur + ' · ' + c : c;
       }
-      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Fin des offres dans ' + j + ' jours et ' + h + ' heures');
+      if (el.__h !== h) { el.__h = h; el.setAttribute('aria-label', (R.sur ? 'Round ' + R.n + ' sur ' + R.sur + ' des offres de Noël : encore ' : 'Fin des offres dans ') + j + ' jours et ' + h + ' heures'); }
     }
-    if (r === 0) document.documentElement.setAttribute('data-noel-fini', '');
+    if (Date.now() >= FIN) document.documentElement.setAttribute('data-noel-fini', '');
   }
   chrono();
   setInterval(chrono, 1000);
@@ -67,7 +80,7 @@
     var total = prix * 100, part = Math.floor(total / 3), premiere = total - 2 * part;
     var jour = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('/');
     var base = Date.UTC(+jour[2], +jour[1] - 1, +jour[0]);
-    var date = function (n) { var d = new Date(base + n * 864e5); return d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+    var date = function (n) { var d = new Date(base + n * 864e5); return (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()]; };
     return [euros(premiere) + ' aujourd’hui', euros(part) + ' le ' + date(30), euros(part) + ' le ' + date(60)];
   }
   window.NoelEcheancier = echeancier;
@@ -81,6 +94,8 @@
      geste (les navigateurs l'interdisent, et c'est juste). */
   var audio = null;
   function son() {
+    /* le site garde la main sur le son : s'il est coupé chez lui, Noël se tait aussi */
+    if (typeof SAISON.muet === 'function' && SAISON.muet()) return null;
     if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
     if (audio.state === 'suspended') audio.resume();
     return audio;
@@ -96,8 +111,54 @@
       o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 2.4);
     });
   }
+  /* la salle : 1,8 s de réverbération diffuse, fabriquée une fois ; elle porte la note sans jamais la répéter */
+  var salle = null;
+  function laSalle(a) {
+    if (salle) return salle;
+    try {
+      var n = Math.floor(a.sampleRate * 1.8), b = a.createBuffer(2, n, a.sampleRate);
+      for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * Math.min(1, i / (a.sampleRate * 0.02)); }
+      var v = a.createConvolver(), g = a.createGain(); v.buffer = b; g.gain.value = 0.32; v.connect(g); g.connect(a.destination); salle = v;
+    } catch (e) { salle = a.destination; }
+    return salle;
+  }
+  /* un timbre de célesta (harmoniques justes, extinction courte) : pour chanter, pas pour sonner */
+  function celesta(t0, f, vol) {
+    var a = son(); if (!a) return;
+    var loin = laSalle(a);
+    [[1, 1], [2, 0.3], [3, 0.1], [4.16, 0.05]].forEach(function (pp) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = f * pp[0];
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol * pp[1], t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.3 / pp[0]);
+      o.connect(g); g.connect(a.destination); if (loin !== a.destination) g.connect(loin); o.start(t0); o.stop(t0 + 1.4);
+    });
+  }
+  /* « Jingle Bells » (J. Pierpont, 1857, domaine public — « Vive le vent » en France).
+     UN TOUCHER, UNE NOTE, JAMAIS PLUS (Eddy, 28/12) : trois touchers jouent trois notes ; ni basse, ni
+     accord, ni phrase entière. C'est la main qui donne le rythme. Après huit secondes de silence, la
+     chanson repart de sa première note : elle se reconnaît toujours. Les syllabes sont celles de 1857. */
+  var DO = 523.25, RE = 587.33, MI = 659.26, FA = 698.46, SOL = 783.99;
+  var CHANSON = [MI, MI, MI, MI, MI, MI, MI, SOL, DO, RE, MI, FA, FA, FA, FA, FA, MI, MI, MI, MI, MI, RE, RE, MI, RE, SOL,
+                 MI, MI, MI, MI, MI, MI, MI, SOL, DO, RE, MI, FA, FA, FA, FA, FA, MI, MI, MI, MI, SOL, SOL, FA, RE, DO];
+  var PAROLES = ('Jin- gle bells, jin- gle bells, jin- gle all the way! Oh, what fun it is to ride in a one- horse o- pen sleigh, hey! ' +
+                 'Jin- gle bells, jin- gle bells, jin- gle all the way! Oh, what fun it is to ride in a one- horse o- pen sleigh!').split(' ');
+  var rang = 0, dernierToucher = 0;
   window.NoelSon = {
-    /* n coups de cloche de ring, espacés comme au gong d'un round */
+    /* la note suivante ; rend son rang (0 à 50), même son coupé : l'image suit la main */
+    note: function () {
+      var t = Date.now();
+      if (t - dernierToucher > 8000) rang = 0;
+      dernierToucher = t;
+      var k = rang % CHANSON.length, a = son();
+      rang++;
+      if (a) celesta(a.currentTime + 0.005, CHANSON[k], 0.11);
+      return k;
+    },
+    syllabe: function (k) { return PAROLES[k] || ''; },
+    longueur: CHANSON.length,
+    /* n coups de cloche de ring, espacés comme au gong d'un round (à la demande seulement) */
     cloche: function (n) { var a = son(); if (!a) return; for (var i = 0; i < (n || 1); i++) frappe(a.currentTime + i * 0.32, 660, 0.18); },
     tinte: function (haut) { var a = son(); if (!a) return; frappe(a.currentTime, haut || 1318, 0.06); }
   };
@@ -119,6 +180,8 @@
   addEventListener('load', function () { cadre(); objet(); setTimeout(function () { cadre(); objet(); }, 1200); });
 
   if (reduit) return;
+  /* un site léger (sites de proximité) garde la pendule, le 3x, le cadre et l'objet, sans ciel */
+  if (SAISON.ciel === false) return;
 
   /* -------------------------------- le ciel -------------------------------- */
   var cv = document.createElement('canvas');
@@ -150,6 +213,10 @@
       case 'bokeh':
         p.s = rnd(8, 26); p.vx = eclat ? Math.cos(ang) * v * 0.6 : rnd(-0.12, 0.12); p.vy = eclat ? Math.sin(ang) * v * 0.6 : rnd(-0.25, -0.06);
         p.duree = eclat ? rnd(90, 160) : rnd(500, 900); break;
+      case 'neige': /* la neige du quartier : profondeur (taille, vitesse, opacité liées), quelques éclats d'or */
+        p.prof = Math.random(); p.s = 1.1 + p.prof * 3.8; p.vx = eclat ? Math.cos(ang) * v : rnd(-0.15, 0.15);
+        p.vy = eclat ? Math.sin(ang) * v : 0.35 + p.prof * 1.15; p.duree = eclat ? rnd(90, 150) : 9e9;
+        p.or = Math.random() < 0.1; p.c = p.or ? '#f2b24a' : '#ffffff'; break;
       case 'cristaux':
         p.s = rnd(4, 10); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.18, 0.18); p.vy = eclat ? Math.sin(ang) * v : rnd(0.3, 0.75);
         p.r = rnd(0, 6.3); p.vr = rnd(-0.012, 0.012); p.duree = eclat ? rnd(90, 150) : 9e9; break;
@@ -183,12 +250,29 @@
     }
     ctx.stroke(); ctx.restore();
   }
+  /* un flocon doux, dessiné UNE fois puis tamponné : la neige coûte un drawImage par flocon */
+  var flocon = null;
+  function floconDoux() {
+    if (flocon) return flocon;
+    flocon = document.createElement('canvas'); flocon.width = flocon.height = 32;
+    var fx = flocon.getContext('2d'), g = fx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    fx.fillStyle = g; fx.fillRect(0, 0, 32, 32);
+    return flocon;
+  }
   function dessine(p, t) {
     var k = p.vie / p.duree;
     if (p.fixe) { /* une étoile allumée par le visiteur : elle naît d'un éclair, puis palpite */
       var age = Math.min(1, (performance.now() - p.naissance) / 600), tw = 0.6 + 0.4 * Math.sin(t / 260 + p.x * 0.07);
       ctx.globalAlpha = tw; ctx.shadowBlur = 14; ctx.shadowColor = '#f2b24a'; ctx.fillStyle = p.c;
-      etoile4(p.x, p.y, p.s * (1 + (1 - age) * 3) * 2.6); return;
+      etoile4(p.x, p.y, p.s * (1 + (1 - age) * 3) * 2.6);
+      /* la syllabe de sa note monte au-dessus de l'étoile, puis s'efface : on lit la chanson qu'on joue */
+      var va = (performance.now() - p.naissance) / 1900;
+      if (p.mot && va < 1) {
+        ctx.globalAlpha = Math.min(1, va * 9) * (1 - va * va); ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(8,10,24,.9)'; ctx.fillStyle = '#ffe9bd';
+        ctx.font = SAISON.police || '700 19px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.mot, p.x, p.y - 20 - va * 26);
+      }
+      return;
     }
     if (p.peinture) { /* la bombe d'or : opaque, puis elle sèche et s'efface */
       ctx.globalAlpha = Math.max(0, 1 - k * k) * 0.9; ctx.shadowBlur = 0; ctx.fillStyle = p.c;
@@ -216,10 +300,21 @@
       case 'bokeh': {
         var al = Math.sin(Math.min(1, k) * Math.PI) * (p.eclat ? 0.55 : 0.28);
         var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s);
-        g.addColorStop(0, p.c); g.addColorStop(0.55, p.c); g.addColorStop(1, 'rgba(0,0,0,0)');
+        /* la même couleur, transparente : vers « noir transparent », chaque lumière traînait un anneau gris sur le blanc */
+        g.addColorStop(0, p.c); g.addColorStop(0.55, p.c); g.addColorStop(1, p.c.replace(/[\d.]+\)$/, '0)'));
         ctx.globalAlpha = al * OP; ctx.shadowBlur = 0; ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill(); break;
       }
+      case 'neige':
+        ctx.shadowBlur = 0;
+        if (p.or) { /* l'éclat d'or palpite, comme une guirlande au loin */
+          ctx.globalAlpha = (p.eclat ? 1 - k : 0.5 + 0.5 * Math.sin(t / 220 + p.x)) * OP; ctx.fillStyle = p.c;
+          etoile4(p.x, p.y, p.s * 1.6);
+        } else {
+          ctx.globalAlpha = (p.eclat ? 1 - k : 0.35 + p.prof * 0.6) * OP;
+          var d = p.s * 2.6; ctx.drawImage(floconDoux(), p.x - d / 2, p.y - d / 2, d, d);
+        }
+        break;
       case 'cristaux':
         ctx.globalAlpha = (p.eclat ? 1 - k : 0.7) * OP; ctx.shadowBlur = 4; ctx.shadowColor = '#cfe8ff';
         ctx.strokeStyle = p.c; flocon8(p.x, p.y, p.s, p.r); break;
@@ -251,10 +346,13 @@
   var fixes = 0, sx0 = scrollX, sy0 = scrollY;
   function etoileFixe(x, y) {
     if (fixes >= 24) { for (var i = 0; i < parts.length; i++) if (parts[i].fixe) { parts.splice(i, 1); break; } fixes--; }
-    parts.push({ x: x, y: y, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: 9e9, s: rnd(3.4, 4.8), fixe: true, eclat: true, c: '#fff3d6', naissance: performance.now() });
+    var k = window.NoelSon ? window.NoelSon.note() : -1;
+    parts.push({ x: x, y: y, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: 9e9, s: rnd(3.4, 4.8), fixe: true, eclat: true, c: '#fff3d6', naissance: performance.now(),
+      mot: SAISON.paroles && k >= 0 ? window.NoelSon.syllabe(k) : '' });
     fixes++;
     eclat(x, y, 10);
-    if (window.NoelSon) window.NoelSon.tinte(1100 + Math.random() * 600);
+    /* la chanson est allée au bout : le ciel entier répond */
+    if (k === window.NoelSon.longueur - 1) { for (var q = 0; q < parts.length; q++) if (parts[q].fixe) { eclat(parts[q].x, parts[q].y, 7); parts[q].naissance = performance.now(); } if (SAISON.finChanson) SAISON.finChanson(); }
     if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
   }
   function bombe(x, y, n) {
@@ -280,6 +378,13 @@
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.vie++; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      /* le vent du défilement (SAISON.vent) : on fait défiler, le ciel tourbillonne, puis retrouve sa chute */
+      if (SAISON.vent && !p.eclat) {
+        if (p.vy0 === undefined) { p.vy0 = p.vy; p.vr0 = p.vr; }
+        p.vy += Math.max(-1.5, Math.min(1.5, dsy * 0.03)); p.vy += (p.vy0 - p.vy) * 0.05;
+        if (dsy) { p.vx += (Math.random() - 0.5) * Math.min(2, Math.abs(dsy) * 0.02); p.vr += dsy * 0.0006; }
+        p.vx *= 0.98; p.vr += (p.vr0 - p.vr) * 0.05;
+      }
       /* ce que la main a posé (étoile, peinture, gerbe) est collé à la page : il part avec le héros */
       if (p.eclat && (dsx || dsy)) { p.x -= dsx; p.y -= dsy; if (p.tour) { p.tour.x -= dsx; p.tour.y -= dsy; } }
       if (p.tour) { var dx = p.x - p.tour.x, dy = p.y - p.tour.y; p.vx += -dy * 0.0016 - dx * 0.0009; p.vy += dx * 0.0016 - dy * 0.0009 + 0.01; }
@@ -312,11 +417,17 @@
       /* une zone de jeu (le héros) : ailleurs, on lit et on sélectionne en paix */
       if (SAISON.zone && !(e.target.closest && e.target.closest(SAISON.zone))) return;
       enJeu = !!SAISON.zone; /* sans zone de jeu déclarée, la page entière reste sélectionnable */
-      if (MODE === 'etoile') { etoileFixe(e.clientX, e.clientY); return; }
+      if (MODE === 'etoile') return; /* au clic, plus bas : faire défiler n'est pas toucher */
       if (MODE === 'peinture') { peint = { x: e.clientX, y: e.clientY }; bombe(e.clientX, e.clientY, 14); if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; } return; }
       eclat(e.clientX, e.clientY, SAISON.eclat || 16);
       if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
     }, { passive: true });
+    /* UN TOUCHER, UNE NOTE : sur téléphone, « pointerdown » part aussi quand le doigt fait défiler la page ;
+       chaque balayage ajoutait une note que personne n'avait demandée. Le clic, lui, est un toucher franc. */
+    if (MODE === 'etoile') document.addEventListener('click', function (e) {
+      if (horsJeu(e.target) || (SAISON.zone && !(e.target.closest && e.target.closest(SAISON.zone)))) return;
+      etoileFixe(e.clientX, e.clientY);
+    });
     /* le geste ne doit ni surligner le titre ni traîner la photo du héros */
     ['selectstart', 'dragstart'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (enJeu) e.preventDefault(); }); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function () { enJeu = false; }, { passive: true }); });

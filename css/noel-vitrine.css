@@ -79,6 +79,8 @@ html[data-noel-fini] .nv, html[data-noel-fini] .nv-talon { display: none !import
 .nv__o { grid-area: 1 / 1; position: relative; display: block; color: inherit; text-decoration: none; opacity: 0; pointer-events: none;
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: opacity .6s, transform .25s ease-out; }
 .nv__o.is-la { opacity: 1; pointer-events: auto; z-index: 1; }
+/* la seconde affiche balaie la première, dans le sens de la feuille d'or ; celle qui part ne pâlit qu'ensuite */
+.nv__o.sort { opacity: 1; z-index: 0; transition: none; }
 .nv__o:focus-visible { outline: 3px solid #f2b24a; outline-offset: -3px; }
 .nv__img { position: absolute; inset: 0; overflow: hidden; }
 .nv__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -97,7 +99,9 @@ html[data-noel-fini] .nv, html[data-noel-fini] .nv-talon { display: none !import
   .nv__o.joue .nv__img::after { animation: nvFeuille 1.3s .25s cubic-bezier(.3,.6,.3,1) both, nvFeuille2 1.3s 2.6s cubic-bezier(.3,.6,.3,1) both; }
   .nv__o.joue::after { animation: nvEclat .9s .1s ease-out both; }
   .nv.is-ouverte { animation: nvRespire 2.6s ease-in-out .7s infinite; }
+  .nv__o.entre { transition: transform .25s ease-out; animation: nvBalaie .8s cubic-bezier(.65, 0, .2, 1) both; }
 }
+@keyframes nvBalaie { from { clip-path: polygon(0 0, 0 0, -28% 100%, 0 100%); } to { clip-path: polygon(0 0, 128% 0, 100% 100%, 0 100%); } }
 @keyframes nvKen { from { transform: scale(1.035); } to { transform: none; } }
 @keyframes nvFeuille { 0% { opacity: 0; transform: translateX(-70%) rotate(8deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateX(70%) rotate(8deg); } }
 @keyframes nvFeuille2 { 0% { opacity: 0; transform: translateX(-70%) rotate(8deg); } 25% { opacity: .8; } 100% { opacity: 0; transform: translateX(70%) rotate(8deg); } }
